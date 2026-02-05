@@ -1,0 +1,75 @@
+🚀 QUICK DEPLOYMENT COMMANDS - Copy & Paste These!
+
+═══════════════════════════════════════════════════════════════
+
+STEP 1: INITIALIZE GIT
+═══════════════════════════════════════════════════════════════
+git init
+git add .
+git commit -m "Initial commit - Task Manager Application"
+
+
+STEP 2: CREATE GITHUB REPO
+═══════════════════════════════════════════════════════════════
+Go to: https://github.com/new
+- Name: task-manager-app
+- Click "Create repository"
+
+
+STEP 3: PUSH TO GITHUB
+═══════════════════════════════════════════════════════════════
+git remote add origin https://github.com/YOUR_USERNAME/task-manager-app.git
+git branch -M main
+git push -u origin main
+
+⚠️ REPLACE "YOUR_USERNAME" WITH YOUR ACTUAL GITHUB USERNAME!
+
+
+STEP 4: DEPLOY TO VERCEL
+═══════════════════════════════════════════════════════════════
+
+Option A: Using Vercel Website (EASIEST)
+─────────────────────────────────────────
+1. Go to: https://vercel.com/new
+2. Click "Import Git Repository"
+3. Select your repository
+4. Root Directory: task-manager-frontend
+5. Add Environment Variable:
+   - Name: NEXT_PUBLIC_API_URL
+   - Value: http://localhost:5000
+6. Click "Deploy"
+7. Done! 🎉
+
+
+Option B: Using Vercel CLI
+─────────────────────────────────────────
+npm install -g vercel
+cd task-manager-frontend
+vercel login
+vercel
+vercel --prod
+
+
+YOUR APP IS NOW LIVE! 🚀
+═══════════════════════════════════════════════════════════════
+Frontend URL: https://your-app.vercel.app
+
+Note: Backend is still local. For full functionality, deploy backend
+to Railway or Render (see DEPLOYMENT.md)
+
+
+FUTURE UPDATES
+═══════════════════════════════════════════════════════════════
+git add .
+git commit -m "Your update message"
+git push
+
+Vercel automatically redeploys! ✨
+
+
+USEFUL LINKS
+═══════════════════════════════════════════════════════════════
+GitHub: https://github.com
+Vercel: https://vercel.com
+Railway: https://railway.app
+Full Guide: See PUSH-AND-DEPLOY.md
