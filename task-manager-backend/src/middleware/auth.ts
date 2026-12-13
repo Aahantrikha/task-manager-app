@@ -12,6 +12,9 @@ export const authMiddleware = (req: AuthRequest, res: Response, next: NextFuncti
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET!) as any;
+    if (!Number.isSafeInteger(payload.userId) || payload.userId < 1) {
+      return res.status(401).json({ error: "Invalid token" });
+    }
     req.userId = payload.userId;
     next();
   } catch {
