@@ -1,3 +1,5 @@
+> **Status: historical and unverified.** Review this document against the current implementation before following its steps. The backend currently uses SQLite through a LibSQL adapter with a fixed local database URL; PostgreSQL migration and hosted deployment instructions here are not verified. No deployment steps have been run.
+
 # 🚀 Deployment Guide - Task Manager Application
 
 ## Overview

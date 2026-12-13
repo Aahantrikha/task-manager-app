@@ -1,250 +1,117 @@
-# Task Manager Application
+# Task Manager
 
-A complete full-stack task management application built with Node.js, TypeScript, Prisma, and Next.js.
+A small full-stack task manager with a Next.js client and an Express API. Users can register and log in, then create, edit, delete, filter, search, and paginate their own tasks.
 
-## 🎉 Project Status: COMPLETE & READY TO USE!
+## Current implementation
 
-Both backend and frontend are fully implemented and tested. The application is production-ready with all requested features.
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Axios, and React Hot Toast.
+- **Backend:** Express 5 and TypeScript, Prisma 7 with the LibSQL adapter, SQLite, bcrypt, and JWT.
+- The API listens on port 5000. The frontend defaults to that API URL and supports `NEXT_PUBLIC_API_URL` to point elsewhere.
+- The dashboard requests five tasks per page and supports status filtering and title search.
+- Backend task update and delete routes check that the task belongs to the authenticated user.
 
-## ✅ Features Implemented
+This repository contains application code, but no verified public deployment URL is documented here.
 
-### Backend (Node.js + TypeScript + Prisma)
-- ✅ User authentication (register/login) with JWT tokens
-- ✅ Refresh token mechanism for secure authentication  
-- ✅ CRUD operations for tasks
-- ✅ Task filtering by status (pending/done)
-- ✅ Task search functionality
-- ✅ Pagination support (5 tasks per page)
-- ✅ SQLite database with Prisma ORM v7
-- ✅ Input validation and error handling
-- ✅ User-specific task access control
+## Repository layout
 
-### Frontend (Next.js + TypeScript + Tailwind CSS)
-- ✅ Responsive design with Tailwind CSS
-- ✅ User registration and login pages
-- ✅ Protected dashboard with task management
-- ✅ Real-time toast notifications
-- ✅ Task creation, editing, deletion
-- ✅ Task status toggling (pending ↔ done)
-- ✅ Search and filter functionality
-- ✅ Pagination for task lists
-- ✅ Automatic token refresh
-- ✅ Clean, modern UI design
+```text
+.
+├── task-manager-backend/
+│   ├── src/index.ts           # Express routes and server startup
+│   ├── src/middleware/auth.ts # Access-token verification
+│   └── prisma/                # SQLite schema and migration
+├── task-manager-frontend/
+│   └── src/app/               # Next.js login, registration, and dashboard
+├── test-api.js                # Manual API smoke script
+└── README.md
+```
 
-## 🚀 Quick Start
+## Run locally
 
-### Prerequisites
-- Node.js (v16 or higher)
-- npm
+Prerequisites: Node.js compatible with the current Next.js and Prisma dependencies, and npm.
 
-### 1. Start the Backend Server
+### 1. Configure the backend
+
+From the repository root:
 
 ```bash
 cd task-manager-backend
+```
+
+Create a local `.env` file with separate, strong values for the token secrets:
+
+```env
+JWT_SECRET=replace-with-a-long-random-secret
+REFRESH_SECRET=replace-with-a-different-long-random-secret
+DATABASE_URL=file:./dev.db
+```
+
+The Prisma CLI configuration reads `DATABASE_URL`. The current server creates its LibSQL adapter with the fixed URL `file:./dev.db`; changing `DATABASE_URL` alone does not change the database used at runtime.
+
+Install dependencies and start the API:
+
+```bash
 npm install
 npm run dev
 ```
 
-Backend runs on: `http://localhost:5000`
+The API should listen at `http://localhost:5000`.
 
-### 2. Start the Frontend Application
+### 2. Configure and start the frontend
+
+In a second terminal, from the repository root:
 
 ```bash
-cd task-manager-frontend  
+cd task-manager-frontend
 npm install
 npm run dev
 ```
 
-Frontend runs on: `http://localhost:3000`
+The frontend runs at `http://localhost:3000`. Its API client defaults to `http://localhost:5000`. Set `NEXT_PUBLIC_API_URL` in the frontend environment when using another backend URL.
 
-### 3. Use the Application
+Register an account through the UI, then log in to open the dashboard.
 
-1. Open `http://localhost:3000` in your browser
-2. Register a new account or login
-3. Start managing your tasks!
+## API routes
 
-## 🧪 API Testing
+Authentication:
 
-A test script is included to verify the backend API:
+- `POST /auth/register` — register with email and password.
+- `POST /auth/login` — return access and refresh JWTs.
+- `POST /auth/refresh` — exchange a refresh token for a new access token.
+
+Tasks (require a bearer access token):
+
+- `GET /tasks?page=1&status=pending&search=...` — list the current user's tasks; page size is five.
+- `POST /tasks` — create a task from a title.
+- `PATCH /tasks/:id` — update a task.
+- `PATCH /tasks/:id/toggle` — switch between `pending` and `done`.
+- `DELETE /tasks/:id` — delete a task.
+
+## Development commands
+
+Run frontend commands from `task-manager-frontend/`:
 
 ```bash
-node test-api.js
+npm run dev
+npm run build
+npm run start
+npm run lint
 ```
 
-## 📁 Project Structure
+Backend commands from `task-manager-backend/`:
 
-```
-myproject/
-├── task-manager-backend/          # Node.js + TypeScript + Prisma API
-│   ├── src/
-│   │   ├── middleware/auth.ts     # JWT authentication middleware
-│   │   └── index.ts              # Main server file with all routes
-│   ├── prisma/
-│   │   ├── schema.prisma         # Database schema
-│   │   └── migrations/           # Database migrations
-│   ├── .env                      # Environment variables
-│   ├── package.json
-│   └── tsconfig.json
-│
-├── task-manager-frontend/         # Next.js + TypeScript + Tailwind
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── dashboard/        # Task management dashboard
-│   │   │   ├── login/           # Login page
-│   │   │   ├── register/        # Registration page
-│   │   │   ├── layout.tsx       # Root layout with toast provider
-│   │   │   └── page.tsx         # Home page with auth redirect
-│   │   └── lib/
-│   │       ├── api.ts           # API client with axios
-│   │       └── auth.ts          # Authentication utilities
-│   ├── package.json
-│   └── tailwind.config.ts
-│
-├── README.md                      # This file
-└── test-api.js                   # API testing script
-```
-
-## 🔧 API Endpoints
-
-### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login user  
-- `POST /auth/refresh` - Refresh access token
-
-### Tasks (Protected Routes)
-- `GET /tasks` - Get tasks with pagination, filtering, and search
-- `POST /tasks` - Create new task
-- `PATCH /tasks/:id` - Update task
-- `DELETE /tasks/:id` - Delete task
-- `PATCH /tasks/:id/toggle` - Toggle task status
-
-## 🛡️ Security Features
-
-- Password hashing with bcrypt
-- JWT access tokens (15-minute expiry)
-- Refresh tokens (7-day expiry)
-- Automatic token refresh on frontend
-- Protected routes and user-specific data access
-- Input validation and error handling
-
-## 🎨 UI Features
-
-- Clean, modern design with Tailwind CSS
-- Responsive layout for all screen sizes
-- Toast notifications for user feedback
-- Loading states and error handling
-- Intuitive task management interface
-- Search and filter capabilities
-- Pagination controls
-
-## 🔄 Development Workflow
-
-### Backend Development
 ```bash
-cd task-manager-backend
-npm run dev          # Start development server
-npx prisma studio    # Open database GUI
-npx prisma migrate dev --name <name>  # Create new migration
-```
+npm run dev
+npm run build
+npm start
+``
 
-### Frontend Development  
-```bash
-cd task-manager-frontend
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run start        # Start production server
-```
+The backend's `npm test` script is currently a placeholder that exits with an error; no automated test suite is configured. The root `test-api.js` is a manual smoke script that assumes a running server and a pre-existing sample login, but the repository does not include a seed script for that account. It was not run as part of this documentation review.
 
-## 📦 Technologies Used
+## Security and deployment notes
 
-### Backend
-- **Node.js** - Runtime environment
-- **TypeScript** - Type safety
-- **Express.js** - Web framework
-- **Prisma ORM v7** - Database toolkit
-- **SQLite** - Database
-- **JWT** - Authentication
-- **bcrypt** - Password hashing
+The client stores both access and refresh tokens in browser local storage. The backend accepts JWTs and hashes passwords with bcrypt, but request validation and production hardening should be reviewed before exposing the service publicly. The deployment guides in this repository are historical and unverified; they describe a PostgreSQL migration and provider steps that do not match the current SQLite adapter and server configuration. No deployment has been validated.
 
-### Frontend
-- **Next.js 15** - React framework
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Styling
-- **Axios** - HTTP client
-- **React Hot Toast** - Notifications
+## License
 
-## 🎯 Ready for Production
-
-This application is production-ready with:
-- ✅ Complete error handling
-- ✅ Input validation  
-- ✅ Secure authentication
-- ✅ Responsive design
-- ✅ Clean code structure
-- ✅ TypeScript for type safety
-- ✅ Database migrations
-- ✅ API testing
-
-## 🚀 Next Steps
-
-The application is complete and ready to submit! You can:
-
-1. **Deploy the backend** to services like Railway, Render, or Heroku
-2. **Deploy the frontend** to Vercel, Netlify, or similar platforms  
-3. **Add more features** like task categories, due dates, or team collaboration
-4. **Enhance the UI** with animations or additional styling
-5. **Add tests** for both frontend and backend components
-
----
-
-**🎉 Congratulations! Your full-stack Task Manager application is complete and ready to use!**
-
-
----
-
-## 🚀 DEPLOYMENT TO VERCEL
-
-Your application is **production-ready** and can be deployed right now!
-
-### ✅ Build Status: PASSED
-- Frontend build successful
-- TypeScript compiled
-- All pages optimized
-- Ready for production
-
-### 📖 Deployment Guides Available:
-
-1. **`VERCEL-DEPLOY-NOW.md`** - Quick 2-minute Vercel deployment guide
-2. **`DEPLOYMENT.md`** - Complete full-stack deployment guide
-3. **`deploy-frontend.md`** - Detailed frontend deployment options
-
-### 🎯 Quick Deploy Command:
-```bash
-cd task-manager-frontend
-npm install -g vercel
-vercel --prod
-```
-
-### ⚠️ Important Notes:
-- ✅ **Frontend**: Ready for Vercel (Next.js)
-- ⚠️ **Backend**: Needs separate deployment (Railway/Render recommended)
-- 🔧 **Database**: Must upgrade from SQLite to PostgreSQL for production
-- 🌐 **Environment**: Set `NEXT_PUBLIC_API_URL` to your backend URL
-
-### 🔗 Recommended Backend Hosting:
-- **Railway** (https://railway.app) - Easiest, free tier available
-- **Render** (https://render.com) - Free tier with PostgreSQL
-- **Heroku** (https://heroku.com) - Reliable, paid plans
-
----
-
-## 📞 Support & Resources
-
-- **Vercel Documentation**: https://vercel.com/docs
-- **Next.js Deployment**: https://nextjs.org/docs/deployment
-- **Railway Guide**: https://docs.railway.app
-- **Prisma with PostgreSQL**: https://www.prisma.io/docs/concepts/database-connectors/postgresql
-
----
-
-**🎉 Your Task Manager is ready to go live! Deploy now and start managing tasks in production!** 🚀
+No root `LICENSE` file is present. The backend package metadata declares ISC; confirm the intended license for the complete repository before redistribution.

@@ -1,4 +1,4 @@
-🚀 QUICK DEPLOYMENT COMMANDS - Copy & Paste These!
+STATUS: HISTORICAL AND UNVERIFIED. Review each command against the current repository before using it. The backend currently uses a local SQLite database through a fixed LibSQL adapter; deployment instructions in this file have not been validated. No deployment commands have been run.\n\n🚀 QUICK DEPLOYMENT COMMANDS - Copy & Paste These!
 
 ═══════════════════════════════════════════════════════════════
 
