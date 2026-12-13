@@ -252,7 +252,8 @@ app.patch("/tasks/:id/toggle", authMiddleware, async (req: any, res) => {
 });
 
 const port = Number(process.env.PORT || 5000);
-prisma.$connect().then(() => {
+prisma.$connect().then(async () => {
+  await prisma.$queryRaw`SELECT 1`;
   app.listen(port, "0.0.0.0", () => console.log(`Task manager API listening on ${port}`));
 }).catch(error => {
   console.error("Database connection failed:", error);
