@@ -248,3 +248,7 @@ vercel --prod
 ---
 
 **🎉 Your Task Manager is ready to go live! Deploy now and start managing tasks in production!** 🚀
+
+## Support
+
+For support, contact [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com).
