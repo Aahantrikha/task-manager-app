@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authAPI } from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -29,8 +30,11 @@ export default function Login() {
       localStorage.setItem('refreshToken', response.data.refreshToken);
       toast.success('Login successful!');
       router.push('/dashboard');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Login failed');
+    } catch (error: unknown) {
+      const message = axios.isAxiosError<{ error?: string }>(error)
+        ? error.response?.data?.error
+        : undefined;
+      toast.error(message || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -92,7 +96,7 @@ export default function Login() {
 
           <div className="text-center">
             <span className="text-sm text-gray-600">
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <Link href="/register" className="font-medium text-blue-600 hover:text-blue-500">
                 Sign up
               </Link>

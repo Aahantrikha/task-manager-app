@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { taskAPI } from '@/lib/api';
 import { isAuthenticated, logout } from '@/lib/auth';
@@ -32,27 +32,27 @@ export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
 
-  useEffect(() => {
-    if (!isAuthenticated()) {
-      router.push('/login');
-      return;
-    }
-    fetchTasks();
-  }, [router, currentPage, statusFilter, searchQuery]);
-
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     try {
       setLoading(true);
       const response = await taskAPI.getTasks(currentPage, statusFilter, searchQuery);
       const data: TaskResponse = response.data;
       setTasks(data.tasks);
       setTotalPages(data.totalPages);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch tasks');
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, statusFilter, searchQuery]);
+
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      router.push('/login');
+      return;
+    }
+    void Promise.resolve().then(fetchTasks);
+  }, [router, fetchTasks]);
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +63,7 @@ export default function Dashboard() {
       setNewTaskTitle('');
       toast.success('Task created successfully!');
       fetchTasks();
-    } catch (error) {
+    } catch {
       toast.error('Failed to create task');
     }
   };
@@ -78,7 +78,7 @@ export default function Dashboard() {
       setEditTitle('');
       toast.success('Task updated successfully!');
       fetchTasks();
-    } catch (error) {
+    } catch {
       toast.error('Failed to update task');
     }
   };
@@ -90,7 +90,7 @@ export default function Dashboard() {
       await taskAPI.deleteTask(id);
       toast.success('Task deleted successfully!');
       fetchTasks();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete task');
     }
   };
@@ -100,7 +100,7 @@ export default function Dashboard() {
       await taskAPI.toggleTask(id);
       toast.success('Task status updated!');
       fetchTasks();
-    } catch (error) {
+    } catch {
       toast.error('Failed to update task status');
     }
   };
