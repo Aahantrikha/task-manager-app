@@ -55,7 +55,7 @@ export const taskAPI = {
     api.get('/tasks', { params: { page, status, search } }),
   createTask: (title: string) =>
     api.post('/tasks', { title }),
-  updateTask: (id: number, data: any) =>
+  updateTask: (id: number, data: { title?: string; status?: string }) =>
     api.patch(`/tasks/${id}`, data),
   deleteTask: (id: number) =>
     api.delete(`/tasks/${id}`),

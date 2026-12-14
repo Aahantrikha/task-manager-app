@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authAPI } from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 
 export default function Register() {
   const [email, setEmail] = useState('');
@@ -34,8 +35,11 @@ export default function Register() {
       await authAPI.register(email, password);
       toast.success('Registration successful! Please login.');
       router.push('/login');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Registration failed');
+    } catch (error: unknown) {
+      const message = axios.isAxiosError<{ error?: string }>(error)
+        ? error.response?.data?.error
+        : undefined;
+      toast.error(message || 'Registration failed');
     } finally {
       setLoading(false);
     }
